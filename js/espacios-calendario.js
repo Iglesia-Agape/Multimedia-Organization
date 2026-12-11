@@ -52,6 +52,8 @@
         const IMAGENES_ESPACIO = {
             audio: 'img/espacios/audio.jpg',
             video: 'img/espacios/video.jpg',
+            proyeccion: 'img/espacios/proyeccion.jpg',
+            camarografia: 'img/espacios/camarografia.jpg',
             diseno: 'img/espacios/diseno.jpg',
             redes: 'img/espacios/redes.jpg',
             fotografia: 'img/espacios/fotografia.jpg',
@@ -63,6 +65,8 @@
         // Palabras que llevan a cada foto. El orden importa: gana la primera lista que coincide.
         const CLAVES_IMAGEN = [
             ['audio', ['audio', 'sonido', 'música', 'musica', 'podcast', 'mezcla', 'locución', 'locucion']],
+            ['proyeccion', ['proyecc', 'proyector', 'propresenter', 'pantalla led', 'letras', 'versículo', 'versiculo']],
+            ['camarografia', ['camarograf', 'camarógraf', 'cámaras', 'camaras', 'operador de cámara', 'operador de camara']],
             ['video', ['video', 'vídeo', 'edición', 'edicion', 'postproducción', 'postproduccion', 'producción', 'produccion']],
             ['diseno', ['diseño', 'diseno', 'grafic', 'gráfic', 'creativ', 'branding', 'arte']],
             ['redes', ['redes', 'social', 'marketing', 'publicidad', 'instagram', 'facebook']],
