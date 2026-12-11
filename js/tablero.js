@@ -308,11 +308,11 @@
             if (t.created_at) {
                 const fechaCreacionCorta = new Date(t.created_at).toLocaleDateString('es-HN', { day: '2-digit', month: '2-digit' });
                 if (creadorEsLider) {
-                    infoCreacion = `<p class="text-[9px] text-gray-600">Creada el ${fechaCreacionCorta}</p>`;
+                    infoCreacion = `<p class="text-[10px] sm:text-[9px] text-gray-600">Creada el ${fechaCreacionCorta}</p>`;
                 } else if (t.creado_por) {
-                    infoCreacion = `<p class="text-[9px] text-gray-600">Creada por ${escaparHTML(t.creado_por)} · ${fechaCreacionCorta}</p>`;
+                    infoCreacion = `<p class="text-[10px] sm:text-[9px] text-gray-600">Creada por ${escaparHTML(t.creado_por)} · ${fechaCreacionCorta}</p>`;
                 } else {
-                    infoCreacion = `<p class="text-[9px] text-gray-600">Creada el ${fechaCreacionCorta}</p>`;
+                    infoCreacion = `<p class="text-[10px] sm:text-[9px] text-gray-600">Creada el ${fechaCreacionCorta}</p>`;
                 }
             }
 
@@ -326,19 +326,19 @@
                      data-fecha="${escaparHTML(t.fecha_entrega || '')}" data-miniatura="${escaparHTML(urlSegura(t.miniatura_url))}"
                      class="tarea-card bg-[#161619] ${claseFondoEstado} border-l-[3px] ${barraPrioridad} hover:bg-[#1b1b1f] transition group space-y-1.5 px-2.5 py-2 rounded-md ${esFin ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'} select-none relative"
                      role="button" aria-label="${escaparHTML((t.titulo || 'Tarea') + ', prioridad ' + t.prioridad + ', asignado a ' + (listaResp.join(', ') || 'sin asignar'))}">
-                    <button onclick="event.stopPropagation(); eliminarTarea('${t.id}')" class="absolute top-1.5 right-1.5 text-gray-400 hover:text-rose-500 active:text-rose-600 transition-colors font-bold text-[11px] cursor-pointer z-20 w-6 h-6 flex items-center justify-center rounded-full bg-[#1f1f24] hover:bg-rose-500/10 border border-[#2a2a30]" aria-label="Eliminar tarea">✕</button>
+                    <button onclick="event.stopPropagation(); eliminarTarea('${t.id}')" class="absolute top-1.5 right-1.5 text-gray-400 hover:text-rose-500 active:text-rose-600 transition-colors font-bold text-[11px] cursor-pointer z-20 w-7 h-7 sm:w-6 sm:h-6 flex items-center justify-center rounded-full bg-[#1f1f24] hover:bg-rose-500/10 border border-[#2a2a30]" aria-label="Eliminar tarea">✕</button>
                     ${urlSegura(t.miniatura_url) ? `<img src="${escaparHTML(urlSegura(t.miniatura_url))}" class="w-full h-14 object-cover rounded-md border border-[#222226]" draggable="false" alt="" />` : ''}
-                    <div class="flex items-start gap-1 pr-6">
-                        ${creadorEsLider ? `<span class="text-[9px] shrink-0 mt-0.5" title="Asignada por la Líder">👑</span>` : ''}
-                        <h4 class="font-medium text-[12px] text-gray-200 group-hover:text-white leading-snug line-clamp-2">${escaparHTML(t.titulo)}</h4>
+                    <div class="flex items-start gap-1 pr-8 sm:pr-6">
+                        ${creadorEsLider ? `<span class="text-[10px] sm:text-[9px] shrink-0 mt-0.5" title="Asignada por la Líder">👑</span>` : ''}
+                        <h4 class="font-medium text-[13px] sm:text-[12px] text-gray-200 group-hover:text-white leading-snug line-clamp-2">${escaparHTML(t.titulo)}</h4>
                     </div>
                     ${infoCreacion}
                     <div class="flex items-center justify-between gap-1.5">
                         <div class="flex items-center min-w-0">${renderizarAvataresResponsables(listaResp)}</div>
                         <div class="flex items-center gap-2 shrink-0">
-                            <span class="text-[9px] font-semibold ${textoPrioridad}">${escaparHTML(t.prioridad)}</span>
+                            <span class="text-[10px] sm:text-[9px] font-semibold ${textoPrioridad}">${escaparHTML(t.prioridad)}</span>
                             ${chipFecha}
-                            <button type="button" data-boton-mover onclick="event.stopPropagation(); abrirMenuMoverTarea(event, '${t.id}', '${col.id}')" class="text-gray-500 hover:text-indigo-400 transition text-[12px] leading-none cursor-pointer shrink-0 w-4 h-4 flex items-center justify-center" title="Mover a otra columna">⇅</button>
+                            <button type="button" data-boton-mover onclick="event.stopPropagation(); abrirMenuMoverTarea(event, '${t.id}', '${col.id}')" class="text-gray-500 hover:text-indigo-400 transition text-[14px] sm:text-[12px] leading-none cursor-pointer shrink-0 w-7 h-7 sm:w-4 sm:h-4 flex items-center justify-center" title="Mover a otra columna">⇅</button>
                         </div>
                     </div>
                 </div>`;
@@ -356,6 +356,17 @@
             const eficienciaPct = total === 0 ? 100 : Math.round((finalizado / total) * 100);
             document.getElementById('meta-eficiencia').innerText = eficienciaPct + '%';
             document.getElementById('meta-eficiencia-barra').style.width = eficienciaPct + '%';
+        }
+
+        // En el teléfono las métricas van plegadas para acortar el final del tablero.
+        function alternarMetricas() {
+            const contenido = document.getElementById('contenido-metricas');
+            const flecha = document.getElementById('flecha-metricas');
+            const boton = contenido && contenido.previousElementSibling;
+            if (!contenido) return;
+            const seOculta = contenido.classList.toggle('hidden');
+            if (flecha) flecha.innerText = seOculta ? '▾' : '▴';
+            if (boton && boton.setAttribute) boton.setAttribute('aria-expanded', String(!seOculta));
         }
 
         function handleDragStart(e, id) {
