@@ -1,0 +1,16 @@
+{
+  "name": "Ministerio Media - Workspace",
+  "short_name": "Media",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0f0f11",
+  "theme_color": "#0f0f11",
+  "icons": [
+    {
+      "src": "icon-08ea7d18.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
