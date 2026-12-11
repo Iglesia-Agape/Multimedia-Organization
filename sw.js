@@ -18,12 +18,15 @@ self.addEventListener('push', (event) => {
         if (event.data) datos.cuerpo = event.data.text();
     }
 
+    // El icono es el logo de la app, guardado junto a ella (no depende de internet).
+    const logo = new URL('icon-08ea7d18.jpg', self.registration.scope).href;
+
     const opciones = {
         body: datos.cuerpo || '',
-        icon: 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?q=80&w=200',
-        badge: 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?q=80&w=100',
+        icon: logo,
+        badge: logo,
         tag: datos.tag || ('mm-' + Date.now()),
-                data: { url: datos.url || './' }
+        data: { url: datos.url || './' }
     };
 
     event.waitUntil(self.registration.showNotification(datos.titulo || 'Ministerio Media', opciones));

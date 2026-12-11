@@ -47,21 +47,49 @@
             if (tableroActualId) await cargarColumnasYTasks();
         }
 
+        // Fotos de los espacios de trabajo. Viven dentro de la app (img/espacios/),
+        // así cargan sin internet y cada área puede tener una imagen distinta.
+        const IMAGENES_ESPACIO = {
+            audio: 'img/espacios/audio.jpg',
+            video: 'img/espacios/video.jpg',
+            diseno: 'img/espacios/diseno.jpg',
+            redes: 'img/espacios/redes.jpg',
+            fotografia: 'img/espacios/fotografia.jpg',
+            streaming: 'img/espacios/streaming.jpg',
+            iluminacion: 'img/espacios/iluminacion.jpg',
+            proyectos: 'img/espacios/proyectos.jpg'
+        };
+
+        // Palabras que llevan a cada foto. El orden importa: gana la primera lista que coincide.
+        const CLAVES_IMAGEN = [
+            ['audio', ['audio', 'sonido', 'música', 'musica', 'podcast', 'mezcla', 'locución', 'locucion']],
+            ['video', ['video', 'vídeo', 'edición', 'edicion', 'postproducción', 'postproduccion', 'producción', 'produccion']],
+            ['diseno', ['diseño', 'diseno', 'grafic', 'gráfic', 'creativ', 'branding', 'arte']],
+            ['redes', ['redes', 'social', 'marketing', 'publicidad', 'instagram', 'facebook']],
+            ['fotografia', ['fotograf', 'foto', 'cámara', 'camara']],
+            ['streaming', ['transmisión', 'transmision', 'streaming', 'en vivo', 'vivo']],
+            ['iluminacion', ['luces', 'luz', 'iluminación', 'iluminacion', 'escenari']],
+            ['proyectos', ['proyecto', 'evento', 'planific', 'agenda', 'culto', 'servicio']]
+        ];
+
+        // Elige la foto del espacio según su nombre.
+        function imagenDeEspacio(titulo) {
+            const t = (titulo || '').toLowerCase();
+            for (const [clave, palabras] of CLAVES_IMAGEN) {
+                if (palabras.some(p => t.includes(p))) return IMAGENES_ESPACIO[clave];
+            }
+            // Sin palabra clave: el mismo nombre usa siempre la misma foto,
+            // pero cada espacio recibe una distinta. Antes todos caían en la misma.
+            const claves = Object.keys(IMAGENES_ESPACIO);
+            let suma = 0;
+            for (let i = 0; i < t.length; i++) suma = (suma * 31 + t.charCodeAt(i)) % 100000;
+            return IMAGENES_ESPACIO[claves[suma % claves.length]];
+        }
+
         function establecerBannerFondo(titulo) {
             const banner = document.getElementById('header-banner');
-            const t = titulo.toLowerCase();
-            let url = 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?q=80&w=1200'; // Producción / por defecto
-
-            if (t.includes('audio')) url = 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?q=80&w=1200';
-            else if (t.includes('diseño') || t.includes('grafic')) url = 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1200';
-            else if (t.includes('redes') || t.includes('social')) url = 'https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?q=80&w=1200';
-            else if (t.includes('fotograf')) url = 'https://images.unsplash.com/photo-1554080353-a576cf803bda?q=80&w=1200';
-            else if (t.includes('transmisión') || t.includes('transmision') || t.includes('streaming')) url = 'https://images.unsplash.com/photo-1611162458324-aae1eb4129a4?q=80&w=1200';
-            else if (t.includes('proyec')) url = 'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?q=80&w=1200';
-            else if (t.includes('camarograf') || t.includes('cámara') || t.includes('camara')) url = 'https://images.unsplash.com/photo-1500051638674-ff996a0ec29e?q=80&w=1200';
-            else if (t.includes('luces') || t.includes('iluminación') || t.includes('iluminacion')) url = 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=1200';
-
-            banner.style.backgroundImage = `url('${url}')`;
+            if (!banner) return;
+            banner.style.backgroundImage = `url('${imagenDeEspacio(titulo)}')`;
         }
 
         async function cambiarTablero(id) {
