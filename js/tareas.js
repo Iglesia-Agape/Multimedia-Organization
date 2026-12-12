@@ -11,23 +11,32 @@
         async function confirmarEliminarTarea() {
             const id = tareaIdParaEliminar;
             if (!id) return;
-            cerrarModal('modal-confirmar-eliminar');
+            const restaurarBoton = botonCargando(document.getElementById('boton-confirmar-eliminar-tarea'), 'Eliminando...');
+            try {
+                const { error } = await supabaseClient.from('tareas').update({
+                    eliminada: true,
+                    eliminada_por: OPERADOR_ACTUAL,
+                    eliminada_en: new Date().toISOString()
+                }).eq('id', id);
+                if (error) throw error;
 
-            const tDOM = document.getElementById(`tarea-${id}`);
+                cerrarModal('modal-confirmar-eliminar');
+                tareaIdParaEliminar = null;
 
-            // Animación de salida (Fase 2) antes de quitar el nodo del DOM
-            if (tDOM) {
-                tDOM.classList.add('saliendo');
-                setTimeout(() => { tDOM.remove(); }, 150);
+                // Solo se quita la tarjeta cuando la base confirmó el borrado.
+                const tDOM = document.getElementById(`tarea-${id}`);
+                if (tDOM) {
+                    tDOM.classList.add('saliendo');
+                    setTimeout(() => { tDOM.remove(); }, 150);
+                }
+                await cargarColumnasYTasks();
+                mostrarToast('Tarea eliminada.', 'exito');
+            } catch (err) {
+                console.error(err);
+                mostrarToast('No se pudo eliminar la tarea. Intenta de nuevo.', 'error');
+            } finally {
+                restaurarBoton();
             }
-
-            await supabaseClient.from('tareas').update({
-                eliminada: true,
-                eliminada_por: OPERADOR_ACTUAL,
-                eliminada_en: new Date().toISOString()
-            }).eq('id', id);
-            tareaIdParaEliminar = null;
-            await cargarColumnasYTasks();
         }
 
         // Vacía las tareas finalizadas SOLO del área (espacio) que se está viendo.
@@ -127,38 +136,45 @@
 
         // Sube la imagen elegida al bucket "miniaturas" de Supabase Storage y guarda la URL pública.
         async function subirMiniatura(event) {
-            const archivo = event.target.files[0];
+            const input = event.target;
+            const archivo = input.files[0];
             if (!archivo) return;
             const estado = document.getElementById('miniatura-estado');
 
             if (!archivo.type.startsWith('image/')) {
                 estado.innerText = '⚠️ Solo se permiten archivos de imagen.';
-                event.target.value = '';
+                input.value = '';
                 return;
             }
             if (archivo.size > 5 * 1024 * 1024) {
                 estado.innerText = '⚠️ La imagen es muy grande (máx. 5MB).';
-                event.target.value = '';
+                input.value = '';
                 return;
             }
 
+            input.disabled = true;
             estado.innerText = 'Subiendo imagen...';
+            try {
+                const nombreArchivo = `tareas/${Date.now()}_${archivo.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
+                const { error } = await supabaseClient.storage.from('miniaturas').upload(nombreArchivo, archivo);
+                if (error) throw error;
 
-            const nombreArchivo = `tareas/${Date.now()}_${archivo.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
-            const { error } = await supabaseClient.storage.from('miniaturas').upload(nombreArchivo, archivo);
+                const { data: urlData } = supabaseClient.storage.from('miniaturas').getPublicUrl(nombreArchivo);
+                document.getElementById('form-miniatura').value = urlData.publicUrl;
 
-            if (error) {
-                estado.innerText = 'Error al subir: ' + error.message;
-                return;
+                const preview = document.getElementById('miniatura-preview');
+                preview.src = urlData.publicUrl;
+                preview.classList.remove('hidden');
+                estado.innerText = '✅ Imagen lista';
+            } catch (err) {
+                console.error(err);
+                estado.innerText = '⚠️ No se pudo subir la imagen. Intenta de nuevo.';
+                mostrarToast('No se pudo subir la imagen.', 'error');
+            } finally {
+                // Se limpia el campo para poder elegir el mismo archivo otra vez.
+                input.disabled = false;
+                input.value = '';
             }
-
-            const { data: urlData } = supabaseClient.storage.from('miniaturas').getPublicUrl(nombreArchivo);
-            document.getElementById('form-miniatura').value = urlData.publicUrl;
-
-            const preview = document.getElementById('miniatura-preview');
-            preview.src = urlData.publicUrl;
-            preview.classList.remove('hidden');
-            estado.innerText = '✅ Imagen lista';
         }
 
         function cerrarModalTarea() { cerrarModal('modal-tarea'); document.getElementById('form-titulo').value = ''; }
@@ -304,10 +320,20 @@
         async function guardarEspacio() {
             const titulo = document.getElementById('espacio-titulo').value.trim();
             if(!titulo) return mostrarToast("Escribe el nombre del espacio", "error");
-            const { data } = await supabaseClient.from('tableros').insert([{ titulo, descripcion: `Mesa para ${titulo}` }]).select();
-            cerrarModalEspacio();
-            if(data && data[0]) tableroActualId = data[0].id;
-            await refrescarTableroActivo();
+            const restaurarBoton = botonCargando(document.getElementById('boton-guardar-espacio'), 'Creando...');
+            try {
+                const { data, error } = await supabaseClient.from('tableros').insert([{ titulo, descripcion: `Mesa para ${titulo}` }]).select();
+                if (error) throw error;
+                cerrarModalEspacio();
+                if(data && data[0]) tableroActualId = data[0].id;
+                await refrescarTableroActivo();
+                mostrarToast('Espacio creado.', 'exito');
+            } catch (err) {
+                console.error(err);
+                mostrarToast('No se pudo crear el espacio. Intenta de nuevo.', 'error');
+            } finally {
+                restaurarBoton();
+            }
         }
 
         function buscarTareas(texto) {
@@ -335,5 +361,7 @@
             filtroActual = tipo;
             document.getElementById('filtro-todo').className = tipo === 'todo' ? "px-3 py-1.5 font-medium rounded-md bg-[#222226] text-indigo-400 shadow-sm cursor-pointer transition" : "px-3 py-1.5 font-medium rounded-md text-gray-400 hover:text-white cursor-pointer transition";
             document.getElementById('filtro-asignados').className = tipo === 'asignados' ? "px-3 py-1.5 font-medium rounded-md bg-[#222226] text-indigo-400 shadow-sm cursor-pointer transition" : "px-3 py-1.5 font-medium rounded-md text-gray-400 hover:text-white cursor-pointer transition";
+            document.getElementById('filtro-todo').setAttribute('aria-pressed', String(tipo === 'todo'));
+            document.getElementById('filtro-asignados').setAttribute('aria-pressed', String(tipo === 'asignados'));
             cargarColumnasYTasks();
         }

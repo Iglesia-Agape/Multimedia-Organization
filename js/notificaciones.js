@@ -47,10 +47,10 @@
             }
 
             lista.innerHTML = notis.map(n => `
-                <div onclick="marcarNotificacionLeida('${n.id}')" class="p-3 cursor-pointer hover:bg-[#1c1c21] transition ${n.leida ? 'opacity-50' : ''}">
+                <button type="button" onclick="abrirNotificacion('${n.id}', '${n.tarea_id || ''}')" class="w-full text-left p-3 cursor-pointer hover:bg-[#1c1c21] transition ${n.leida ? 'opacity-50' : ''}">
                     <p class="text-xs text-gray-200">${n.tipo === 'comentario' ? `💬 Nuevo comentario en: <span class="font-semibold">${escaparHTML(n.tarea_titulo)}</span>` : n.tarea_id ? `Se te asignó: <span class="font-semibold">${escaparHTML(n.tarea_titulo)}</span>` : `<span class="font-semibold">${escaparHTML(n.tarea_titulo)}</span>`}</p>
                     <p class="text-[10px] text-gray-500 mt-1">${new Date(n.created_at).toLocaleString('es-HN', { dateStyle: 'short', timeStyle: 'short' })}</p>
-                </div>`).join('');
+                </button>`).join('');
         }
 
         function alternarSidebarMobile() {
@@ -65,11 +65,21 @@
 
         function alternarPanelNotificaciones() {
             const panel = document.getElementById('panel-notificaciones');
+            const boton = document.getElementById('btn-notificaciones');
             panel.classList.toggle('hidden');
-            if (!panel.classList.contains('hidden')) {
+            const abierto = !panel.classList.contains('hidden');
+            if (boton) boton.setAttribute('aria-expanded', String(abierto));
+            if (abierto) {
                 posicionarPanelNotificaciones();
                 cargarNotificaciones();
             }
+        }
+
+        function cerrarPanelNotificaciones() {
+            const panel = document.getElementById('panel-notificaciones');
+            const boton = document.getElementById('btn-notificaciones');
+            if (panel) panel.classList.add('hidden');
+            if (boton) boton.setAttribute('aria-expanded', 'false');
         }
 
         // Calcula la posición del panel en base al botón de la campana, usando position:fixed
@@ -96,9 +106,58 @@
             if (panel && !panel.classList.contains('hidden')) posicionarPanelNotificaciones();
         });
 
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+            const panel = document.getElementById('panel-notificaciones');
+            if (!panel || panel.classList.contains('hidden')) return;
+            cerrarPanelNotificaciones();
+            document.getElementById('btn-notificaciones')?.focus();
+        });
+
         async function marcarNotificacionLeida(id) {
-            await supabaseClient.from('notificaciones').update({ leida: true }).eq('id', id);
-            await cargarNotificaciones();
+            try {
+                const { error } = await supabaseClient.from('notificaciones').update({ leida: true }).eq('id', id);
+                if (error) throw error;
+                await cargarNotificaciones();
+            } catch (err) {
+                console.error(err);
+                mostrarToast('No se pudo marcar la notificación.', 'error');
+            }
+        }
+
+        // Al tocar una notificación: la marca leída y, si tiene tarea, la abre.
+        async function abrirNotificacion(id, tareaId) {
+            await marcarNotificacionLeida(id);
+            if (!tareaId) return;
+            cerrarPanelNotificaciones();
+            await abrirTareaDesdeNotificacion(tareaId);
+        }
+
+        async function abrirTareaDesdeNotificacion(tareaId) {
+            try {
+                const { data: tarea, error } = await supabaseClient.from('tareas')
+                    .select('id, segmento_id, eliminada').eq('id', tareaId).maybeSingle();
+                if (error) throw error;
+                if (!tarea || tarea.eliminada) {
+                    mostrarToast('Esa tarea ya no está disponible.', 'info');
+                    return;
+                }
+
+                const { data: segmento } = await supabaseClient.from('segmentos')
+                    .select('tablero_id').eq('id', tarea.segmento_id).maybeSingle();
+                if (segmento && segmento.tablero_id && segmento.tablero_id !== tableroActualId) {
+                    await cambiarTablero(segmento.tablero_id);
+                }
+
+                if (!document.getElementById(`tarea-${tareaId}`)) {
+                    mostrarToast('Abre el área para ver la tarea.', 'info');
+                    return;
+                }
+                abrirModalEditarTarea({ stopPropagation() {} }, tareaId);
+            } catch (err) {
+                console.error(err);
+                mostrarToast('No se pudo abrir la tarea.', 'error');
+            }
         }
 
         async function marcarTodasLeidas() {
@@ -230,6 +289,6 @@
             const panel = document.getElementById('panel-notificaciones');
             const boton = e.target.closest('button[onclick="alternarPanelNotificaciones()"]');
             if (panel && !panel.contains(e.target) && !boton && !panel.classList.contains('hidden')) {
-                panel.classList.add('hidden');
+                cerrarPanelNotificaciones();
             }
         });

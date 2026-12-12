@@ -318,14 +318,14 @@
 
             const html = `
                 <div id="tarea-${t.id}" tabindex="0" draggable="${esFin ? 'false' : 'true'}" ondragstart="handleDragStart(event, '${t.id}')" ondragend="handleDragEnd(event)"
-                     onclick="abrirModalEditarTarea(event, '${t.id}')" onkeydown="if(event.key==='Enter'){abrirModalEditarTarea(event, '${t.id}')}"
+                     onclick="abrirModalEditarTarea(event, '${t.id}')" onkeydown="if(event.target===event.currentTarget&&(event.key==='Enter'||event.key===' ')){event.preventDefault();abrirModalEditarTarea(event, '${t.id}')}"
                      data-id="${t.id}" data-segmento-id="${col.id}"
                      data-titulo="${escaparHTML(t.titulo)}"
                      data-prioridad="${escaparHTML(t.prioridad)}" data-responsable="${escaparHTML(t.responsable || listaResp.join(', '))}"
                      data-responsables="${responsablesJSON}"
                      data-fecha="${escaparHTML(t.fecha_entrega || '')}" data-miniatura="${escaparHTML(urlSegura(t.miniatura_url))}"
                      class="tarea-card bg-[#161619] ${claseFondoEstado} border-l-[3px] ${barraPrioridad} hover:bg-[#1b1b1f] transition group space-y-1.5 px-2.5 py-2 rounded-md ${esFin ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'} select-none relative"
-                     role="button" aria-label="${escaparHTML((t.titulo || 'Tarea') + ', prioridad ' + t.prioridad + ', asignado a ' + (listaResp.join(', ') || 'sin asignar'))}">
+                     role="group" aria-label="${escaparHTML((t.titulo || 'Tarea') + ', prioridad ' + t.prioridad + ', asignado a ' + (listaResp.join(', ') || 'sin asignar'))}">
                     <button onclick="event.stopPropagation(); eliminarTarea('${t.id}')" class="absolute top-1.5 right-1.5 text-gray-400 hover:text-rose-500 active:text-rose-600 transition-colors font-bold text-[11px] cursor-pointer z-20 w-7 h-7 sm:w-6 sm:h-6 flex items-center justify-center rounded-full bg-[#1f1f24] hover:bg-rose-500/10 border border-[#2a2a30]" aria-label="Eliminar tarea">✕</button>
                     ${urlSegura(t.miniatura_url) ? `<img src="${escaparHTML(urlSegura(t.miniatura_url))}" class="w-full h-14 object-cover rounded-md border border-[#222226]" draggable="false" alt="" />` : ''}
                     <div class="flex items-start gap-1 pr-8 sm:pr-6">
@@ -510,6 +510,7 @@
             `;
 
             menu.classList.remove('hidden');
+            menu._botonOrigen = e.currentTarget;
             const btnRect = e.currentTarget.getBoundingClientRect();
             const anchoMenu = menu.offsetWidth;
             const altoMenu = menu.offsetHeight;
@@ -523,6 +524,10 @@
 
             menu.style.left = `${izquierda}px`;
             menu.style.top = `${arriba}px`;
+
+            // El teclado entra directo al menú y Escape lo cierra.
+            const primerBoton = menu.querySelector('button');
+            if (primerBoton) primerBoton.focus();
         }
 
         function cerrarMenuMoverTarea() {
@@ -534,6 +539,14 @@
             if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target) && !e.target.closest('[data-boton-mover]')) {
                 menu.classList.add('hidden');
             }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+            const menu = document.getElementById('menu-mover-tarea');
+            if (!menu || menu.classList.contains('hidden')) return;
+            menu.classList.add('hidden');
+            if (menu._botonOrigen && document.body.contains(menu._botonOrigen)) menu._botonOrigen.focus();
         });
 
         // Actualiza solo el contador numérico de tareas visibles en el encabezado de una columna,

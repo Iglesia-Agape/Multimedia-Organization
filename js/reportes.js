@@ -16,6 +16,8 @@
 
         async function descargarReportePDF() {
             if (!esLider()) return;
+            const restaurarBoton = botonCargando(document.getElementById('boton-descargar-reporte'), 'Generando...');
+            try {
 
             const { data: tareasActivas } = await supabaseClient.from('tareas').select('*').eq('eliminada', false).eq('archivada', false);
             const { data: tareasEliminadas } = await supabaseClient.from('tareas').select('*').eq('eliminada', true).eq('archivada', false);
@@ -142,6 +144,9 @@
             });
 
             doc.save(`reporte-multimedia-${fechaLocalISO(new Date())}.pdf`);
+            } finally {
+                restaurarBoton();
+            }
         }
 
         async function reiniciarMetricas() {
@@ -212,14 +217,26 @@
 
             if(!nombre || !correo) return mostrarToast('Completa los datos necesarios.', 'error');
             if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) return mostrarToast('El correo no es válido.', 'error');
-            await conManejoDeErrores(async () => {
-                await sb(supabaseClient.from('miembros').insert([{ nombre, correo, rol }]));
-                document.getElementById('config-nombre-miembro').value = '';
-                document.getElementById('config-correo-miembro').value = '';
-                await sincronizarMiembrosYSelects();
-                renderizarListaConfigMiembros();
-                mostrarToast('Miembro agregado.', 'exito');
-            }, 'No se pudo agregar el miembro.');
+            if (cacheMiembros.some(m => (m.correo || '').toLowerCase() === correo.toLowerCase())) {
+                return mostrarToast('Ese correo ya está en el equipo.', 'error');
+            }
+            if (cacheMiembros.some(m => (m.nombre || '').trim().toLowerCase() === nombre.toLowerCase())) {
+                return mostrarToast('Ya existe un miembro con ese nombre.', 'error');
+            }
+
+            const restaurarBoton = botonCargando(document.getElementById('boton-agregar-miembro'), 'Agregando...');
+            try {
+                await conManejoDeErrores(async () => {
+                    await sb(supabaseClient.from('miembros').insert([{ nombre, correo, rol }]));
+                    document.getElementById('config-nombre-miembro').value = '';
+                    document.getElementById('config-correo-miembro').value = '';
+                    await sincronizarMiembrosYSelects();
+                    renderizarListaConfigMiembros();
+                    mostrarToast('Miembro agregado.', 'exito');
+                }, 'No se pudo agregar el miembro.');
+            } finally {
+                restaurarBoton();
+            }
         }
 
         async function removerMiembroEquipo(id) {

@@ -12,7 +12,7 @@
             contenedor.innerHTML = anuncios.map(a => `
                 <div class="border-b border-[#222226] last:border-0 pb-1.5 last:pb-0 relative group/msg">
                     <p class="text-xs text-gray-300 leading-relaxed">${escaparHTML(a.contenido)}</p>
-                    ${esLider() ? `<button onclick="eliminarAnuncio('${a.id}')" class="absolute top-0 right-0 text-gray-600 hover:text-rose-400 text-[10px] cursor-pointer transition px-1">✕</button>` : ''}
+                    ${esLider() ? `<button onclick="eliminarAnuncio('${a.id}')" aria-label="Eliminar anuncio" class="absolute top-0 right-0 text-gray-600 hover:text-rose-400 text-[11px] cursor-pointer transition px-2 py-1">✕</button>` : ''}
                 </div>`).join('');
         }
 
@@ -28,7 +28,7 @@
 
         async function crearAnuncio() {
             const contenido = document.getElementById('anuncio-texto').value.trim();
-            if (!contenido) return;
+            if (!contenido) return mostrarToast('Escribe el anuncio.', 'error');
             const restaurarBoton = botonCargando(document.getElementById('boton-publicar-anuncio'), 'Publicando...');
             try {
                 const rAnu = await supabaseClient.from('anuncios').insert([{ contenido }]);
