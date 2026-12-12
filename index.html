@@ -165,7 +165,7 @@
     <div id="contenedor-toasts" role="status" aria-live="polite" aria-atomic="false"></div>
 
     <!-- Modal de confirmación reutilizable (reemplaza confirm() nativo) -->
-    <div id="modal-confirmar" class="hidden fixed inset-0 z-[190] bg-black/60 flex items-center justify-center p-4 modal-overlay">
+    <div id="modal-confirmar" class="hidden fixed inset-0 z-[190] bg-black/60 flex items-center justify-center p-4 modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-confirmar-mensaje">
         <div class="modal-panel w-full max-w-sm bg-[#161619] border border-[#26262b] rounded-2xl p-5 shadow-2xl space-y-4">
             <p id="modal-confirmar-mensaje" class="text-sm text-gray-200 leading-relaxed"></p>
             <div class="flex justify-end gap-2">
@@ -281,7 +281,7 @@
                         <span class="text-xs">📢</span>
                         <p class="text-xs font-bold text-indigo-400 uppercase tracking-wider">Tablón de Anuncios</p>
                     </div>
-                    <button id="boton-crear-anuncio" onclick="abrirModalAnuncio()" class="hidden w-5 h-5 rounded-md bg-[#1c1c21] border border-[#2a2a33] hover:border-indigo-500/40 hover:text-indigo-400 text-gray-400 text-xs font-bold cursor-pointer transition inline-flex items-center justify-center">＋</button>
+                    <button id="boton-crear-anuncio" onclick="abrirModalAnuncio()" aria-label="Publicar anuncio" class="hidden w-8 h-8 rounded-md bg-[#1c1c21] border border-[#2a2a33] hover:border-indigo-500/40 hover:text-indigo-400 text-gray-400 text-sm font-bold cursor-pointer transition inline-flex items-center justify-center">＋</button>
                 </div>
                 <div id="contenedor-anuncios" class="space-y-2 max-h-32 overflow-y-auto pr-1">
                     <p id="texto-anuncio" class="text-xs text-gray-400 leading-relaxed italic">Cargando anuncios oficiales...</p>
@@ -291,7 +291,7 @@
             <div class="flex-1 overflow-y-auto pr-1">
                 <div class="flex justify-between items-center px-2 mb-2">
                     <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Espacios de Trabajo</p>
-                    <button onclick="abrirModalEspacio()" class="text-gray-400 hover:text-indigo-400 text-sm transition font-bold cursor-pointer">＋</button>
+                    <button onclick="abrirModalEspacio()" aria-label="Crear espacio de trabajo" class="w-8 h-8 inline-flex items-center justify-center rounded-lg text-gray-400 hover:text-indigo-400 hover:bg-[#1c1c21] text-sm transition font-bold cursor-pointer">＋</button>
                 </div>
                 <nav id="lista-espacios" class="space-y-1">
                     </nav>
@@ -299,7 +299,7 @@
         </div>
         
         <div class="p-4 border-t border-[#222226] bg-[#121214] flex items-center justify-between gap-2">
-            <button onclick="alternarTema()" title="Cambiar a modo claro / oscuro" class="shrink-0 w-8 h-8 flex items-center justify-center rounded-lg bg-[#1c1c21] border border-[#2a2a33] hover:bg-[#222226] transition text-gray-300">
+            <button onclick="alternarTema()" title="Cambiar a modo claro / oscuro" aria-label="Cambiar tema claro u oscuro" class="shrink-0 w-8 h-8 flex items-center justify-center rounded-lg bg-[#1c1c21] border border-[#2a2a33] hover:bg-[#222226] transition text-gray-300">
                 <span id="icono-tema-luna">🌙</span>
                 <span id="icono-tema-sol" class="hidden">☀️</span>
             </button>
@@ -311,10 +311,10 @@
                 </div>
             </button>
             <div class="flex items-center gap-1 shrink-0">
-                <button onclick="abrirModalConfiguracion()" class="text-gray-400 hover:text-indigo-400 p-1.5 rounded-lg hover:bg-[#1c1c21] transition cursor-pointer" title="Configuración del Equipo">
+                <button onclick="abrirModalConfiguracion()" class="text-gray-400 hover:text-indigo-400 p-1.5 rounded-lg hover:bg-[#1c1c21] transition cursor-pointer" title="Configuración del Equipo" aria-label="Configuración del equipo">
                     ⚙️
                 </button>
-                <button onclick="cerrarSesion()" class="text-gray-400 hover:text-rose-400 p-1.5 rounded-lg hover:bg-[#1c1c21] transition cursor-pointer" title="Cerrar sesión">
+                <button onclick="cerrarSesion()" class="text-gray-400 hover:text-rose-400 p-1.5 rounded-lg hover:bg-[#1c1c21] transition cursor-pointer" title="Cerrar sesión" aria-label="Cerrar sesión">
                     🚪
                 </button>
             </div>
@@ -341,7 +341,7 @@
             <div class="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto justify-end">
                 <input type="text" id="buscador-tareas" oninput="buscarTareas(this.value)" placeholder="🔍 Buscar tarea..." class="bg-[#161619] border border-[#222226] rounded-lg p-2.5 text-xs text-gray-300 placeholder-gray-500 focus:outline-hidden focus:border-indigo-500 w-full sm:w-44">
                 <div class="relative">
-                    <button id="btn-notificaciones" onclick="alternarPanelNotificaciones()" class="relative bg-[#161619] border border-[#222226] rounded-lg p-2.5 text-gray-400 hover:text-white transition cursor-pointer" title="Notificaciones">
+                    <button id="btn-notificaciones" onclick="alternarPanelNotificaciones()" class="relative bg-[#161619] border border-[#222226] rounded-lg p-2.5 text-gray-400 hover:text-white transition cursor-pointer" title="Notificaciones" aria-label="Notificaciones" aria-expanded="false" aria-controls="panel-notificaciones">
                         🔔
                         <span id="badge-notificaciones" class="hidden absolute -top-1 -right-1 bg-rose-500 text-white text-[9px] font-bold rounded-full w-4 h-4 flex items-center justify-center">0</span>
                     </button>
@@ -349,8 +349,8 @@
                         <div class="flex justify-between items-center p-3 border-b border-[#222226]">
                             <p class="text-xs font-bold text-gray-300">Notificaciones</p>
                             <div class="flex items-center gap-3">
-                                <button onclick="marcarTodasLeidas()" class="text-[10px] text-indigo-400 hover:text-indigo-300 cursor-pointer">Marcar todas leídas</button>
-                                <button onclick="borrarNotificacionesLeidas()" class="text-[10px] text-gray-500 hover:text-rose-400 cursor-pointer" title="Borrar las notificaciones ya leídas">Limpiar leídas</button>
+                                <button onclick="marcarTodasLeidas()" class="text-[11px] text-indigo-400 hover:text-indigo-300 cursor-pointer px-1.5 py-1">Marcar todas leídas</button>
+                                <button onclick="borrarNotificacionesLeidas()" class="text-[11px] text-gray-500 hover:text-rose-400 cursor-pointer px-1.5 py-1" title="Borrar las notificaciones ya leídas">Limpiar leídas</button>
                             </div>
                         </div>
                         <div id="lista-notificaciones" class="divide-y divide-[#1c1c21]">
@@ -359,8 +359,8 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2 bg-[#161619] border border-[#222226] rounded-lg p-1 text-xs">
-                    <button id="filtro-todo" onclick="cambiarFiltro('todo')" class="px-3 py-1.5 font-medium rounded-md bg-[#222226] text-indigo-400 shadow-sm cursor-pointer transition">Todo</button>
-                    <button id="filtro-asignados" onclick="cambiarFiltro('asignados')" class="px-3 py-1.5 font-medium rounded-md text-gray-400 hover:text-white cursor-pointer transition">Asignados</button>
+                    <button id="filtro-todo" onclick="cambiarFiltro('todo')" aria-pressed="true" class="px-3 py-1.5 font-medium rounded-md bg-[#222226] text-indigo-400 shadow-sm cursor-pointer transition">Todo</button>
+                    <button id="filtro-asignados" onclick="cambiarFiltro('asignados')" aria-pressed="false" class="px-3 py-1.5 font-medium rounded-md text-gray-400 hover:text-white cursor-pointer transition">Asignados</button>
                 </div>
             </div>
         </header>
@@ -600,7 +600,7 @@
                 <button onclick="cerrarModal('modal-confirmar-eliminar')" class="flex-1 py-2.5 bg-[#1c1c21] hover:bg-[#232328] border border-[#2a2a33] text-gray-300 font-medium text-sm rounded-lg transition cursor-pointer">
                     Cancelar
                 </button>
-                <button onclick="confirmarEliminarTarea()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-medium text-sm rounded-lg transition cursor-pointer">
+                <button id="boton-confirmar-eliminar-tarea" onclick="confirmarEliminarTarea()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-medium text-sm rounded-lg transition cursor-pointer">
                     Eliminar
                 </button>
             </div>
@@ -619,11 +619,7 @@
                 <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Nombre del Espacio</label>
                 <input type="text" id="espacio-titulo" placeholder="Ej. Audio, Redes Sociales" class="w-full bg-[#1c1c21] border border-[#2a2a33] rounded-lg p-2.5 text-sm focus:outline-hidden focus:border-indigo-500 text-gray-200">
             </div>
-            <div>
-                <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Icono (Emoji)</label>
-                <input type="text" id="espacio-icono" placeholder="🎛️" value="🎬" class="w-full bg-[#1c1c21] border border-[#2a2a33] rounded-lg p-2.5 text-sm text-center focus:outline-hidden focus:border-indigo-500 text-gray-200">
-            </div>
-            <button onclick="guardarEspacio()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm rounded-lg transition cursor-pointer">
+            <button id="boton-guardar-espacio" onclick="guardarEspacio()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm rounded-lg transition cursor-pointer">
                 ✨ Crear Nuevo Espacio
             </button>
         </div>
@@ -675,7 +671,7 @@
                         </div>
                         <div id="acciones-lider-metricas" class="hidden flex gap-2 pt-1">
                             <button onclick="reiniciarMetricas()" class="flex-1 text-[10px] bg-[#121214] hover:bg-[#1a1a1e] border border-[#2a2a33] text-gray-300 rounded-lg py-2 cursor-pointer transition">🔄 Reiniciar Métricas</button>
-                            <button onclick="descargarReportePDF()" class="flex-1 text-[10px] bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg py-2 cursor-pointer transition">📄 Descargar Reporte</button>
+                            <button id="boton-descargar-reporte" onclick="descargarReportePDF()" class="flex-1 text-[10px] bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg py-2 cursor-pointer transition">📄 Descargar Reporte</button>
                         </div>
                     </div>
 
@@ -711,7 +707,7 @@
                                 <option value="Audio">🎛️ Audio</option>
                             </select>
                         </div>
-                        <button onclick="agregarMiembroEquipo()" class="w-full py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs rounded-lg transition cursor-pointer">
+                        <button id="boton-agregar-miembro" onclick="agregarMiembroEquipo()" class="w-full py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs rounded-lg transition cursor-pointer">
                             ＋ Vincular Miembro Profesional
                         </button>
                     </div>
